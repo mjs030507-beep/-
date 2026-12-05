@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클래스·상속 공란 채우기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and exam-like
+   IDEA the professor's own lecture sheet turned into a fill-in exam paper: brown title rule, yellow highlighter, red grading pen
+   PICTURE the question cards themselves: code with numbered blanks that fill in red when revealed
+   COLOUR white paper, lecture brown #4a3826, highlighter yellow #ffe347, grading red
+   TYPE Noto Sans KR + Nanum Gothic Coding
+   LAYOUT brown band with title and counts, filter row, one column of cards; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15120e);--ink:light-dark(#1d1915,#efe8de);--muted:light-dark(#6b6157,#a89c8e);--brown:light-dark(#5a4630,#d6bf9e);--line:light-dark(#e4ddd2,#362f27);--code:light-dark(#f8f5f0,#1e1a15);--red:light-dark(#b3261e,#ff8f80);--hl:#ffe347;--chip:light-dark(#f1ece4,#2a241d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.top{background:#4a3826;color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) 22px;border-bottom:6px solid #2a1f14}
+.top .in{max-width:960px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.02em;font-weight:900;text-wrap:balance}
+.sub{margin:8px 0 0;color:#e9dcc8;font-size:15px}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat b{display:block;font-size:30px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:#e9dcc8;white-space:nowrap}
+.stat.y b{color:var(--hl)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .in{max-width:960px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.f{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;white-space:nowrap}
+.f[aria-pressed=true]{background:var(--brown);color:var(--bg);border-color:var(--brown);font-weight:700}
+.f .n{font-variant-numeric:tabular-nums;opacity:.75;margin-left:4px}
+.sp{flex:1}
+.all{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:8px;border:2px solid var(--red);background:transparent;color:var(--red);font-weight:700;cursor:pointer;white-space:nowrap}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+main{max-width:960px;margin:0 auto;padding:20px max(5vw,16px) 64px}
+.card{border:1px solid var(--line);border-radius:12px;margin:0 0 22px;overflow:hidden;background:var(--bg)}
+.hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 12px 12px 18px;border-bottom:1px solid var(--line)}
+.no{font-weight:900;font-size:18px;margin-right:4px;white-space:nowrap}
+.tag{font-size:13px;padding:3px 10px;border-radius:12px;background:var(--chip);white-space:nowrap}
+.tag.s{background:var(--brown);color:var(--bg);font-weight:700}
+.tag.h{background:var(--hl);color:#1d1915;font-weight:700}
+.star{margin-left:auto;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.star svg{width:26px;height:26px}
+.star[aria-pressed=true]{color:#e0a800}
+.star[aria-pressed=true] path{fill:currentColor}
+.bd{padding:14px 18px 18px}
+.q{margin:0 0 12px;font-weight:500}
+.hn{margin:-4px 0 12px;font-size:14px;color:var(--muted)}
+.hn mark{background:var(--hl);color:#1d1915;padding:0 4px;border-radius:3px}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font:14.5px/1.65 "Nanum Gothic Coding",ui-monospace,monospace;overflow-x:auto;tab-size:4}
+.ol{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
+.ol+pre{margin-top:4px;border-style:dashed}
+.bl .ph{display:inline-block;min-width:4.6em;padding:0 6px;border-bottom:2px solid var(--brown);color:var(--brown);text-align:center;font-weight:700}
+.bk{display:inline-block;vertical-align:top}
+.bk .ph{display:block;min-width:min(22em,60vw);min-height:calc(var(--l) * 1.65em);border:2px dashed var(--brown);border-radius:6px;color:var(--brown);font-weight:700;padding:0 8px}
+.an{display:none;color:var(--red);font-weight:700;background:color-mix(in srgb,var(--red) 9%,transparent);border-radius:4px;padding:0 4px}
+.bk .an{padding:2px 8px}
+.open .ph{display:none}
+.open .bl .an{display:inline}
+.open .bk .an{display:inline-block}
+.ft{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-top:14px}
+.rv{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+.open .rv{background:var(--chip);color:var(--ink)}
+textarea{flex:1 1 260px;font:15px/1.5 "Nanum Gothic Coding",monospace;min-height:44px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.ans{display:none;margin-top:14px;border-left:4px solid var(--red);padding:10px 14px;background:color-mix(in srgb,var(--red) 6%,transparent);border-radius:0 8px 8px 0}
+.open .ans{display:block}
+.ans ol{margin:0 0 8px;padding:0;list-style:none}
+.ans li{display:flex;gap:8px;margin:2px 0}
+.ans li b{color:var(--red);flex:none}
+.ans li code{font-family:"Nanum Gothic Coding",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.ans p{margin:0;font-size:15px}
+.empty{text-align:center;color:var(--muted);padding:48px 16px;border:2px dashed var(--line);border-radius:12px}
+.note{color:var(--muted);font-size:13px;text-align:center;margin-top:8px}
+@media(max-width:600px){.bar .in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar .sp{display:none}.top .in{grid-template-columns:1fr}.stat b{font-size:24px}pre{font-size:13.5px;padding:12px}.bd{padding:12px 14px 16px}.hd{padding-left:14px}}
+@media(prefers-reduced-motion:no-preference){.an{animation:none}.open .an{animation:pop .25s ease-out}@keyframes pop{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<div><h1>클래스·상속 공란 채우기</h1><p class="sub">09_클래스_상속 슬라이드에서만 출제했습니다. 단답형, 한 줄, 여러 줄 공란 주관식이고, 노란 칸은 교수님이 강조한 부분입니다.</p></div>
+<div class="stats"><div class="stat"><b id="sTot">0</b><span>전체 문항</span></div><div class="stat y"><b id="sHl">0</b><span>강조 출제</span></div><div class="stat"><b id="sBm">0</b><span>즐겨찾기</span></div></div>
+</div></header>
+<nav class="bar"><div class="in" id="fl"></div></nav>
+<main id="list"></main>
+<p class="note">즐겨찾기는 이 브라우저에만 저장됩니다.</p>
+
+<script>
+{
+const Q=[
+{s:[2,4],t:'단답형',q:'Counter 클래스를 정의하려고 한다. 클래스를 정의하는 키워드와 이름 뒤에 붙는 기호를 채우시오.',
+code:`{{1}} Counter{{2}}
+    def __init__(self):
+        self.count = 0`,
+a:{1:'class',2:':'},ex:'class 키워드를 사용하고 클래스 이름 뒤에 콜론(:)을 붙여서 정의합니다.'},
+
+{s:[4,5],t:'단답형',q:'생성자와 메서드를 가진 Counter 클래스이다. 생성자 이름, 현재 객체를 나타내는 첫 번째 매개변수, 실행결과를 채우시오.',
+code:`class Counter:
+    def {{1}}({{2}}):        # 생성자, 멤버변수 선언 및 초기화
+        self.count = 0
+
+    def increment(self):     # 메서드
+        self.count += 1
+
+a = Counter()
+a.increment()
+print("카운터의 값=", a.count)`,
+out:`카운터의 값= {{3}}`,
+a:{1:'__init__',2:'self',3:'1'},ex:'__init__은 객체가 만들어질 때 자동으로 호출되는 생성자입니다. self는 현재 사용하고 있는 객체를 나타냅니다. count가 0에서 1 증가하므로 1이 출력됩니다.'},
+
+{s:[5],t:'한줄 공란',q:'increment()는 count를 1 증가시키는 메서드이다. 공란에 메서드 몸체와 객체 생성 코드를 채우시오.',
+code:`class Counter:
+    def __init__(self):
+        self.count = 0
+    def increment(self):
+        {{1}}               # count를 1 증가
+
+{{2}}                       # Counter 객체 a 생성
+a.increment()
+print("카운터의 값=", a.count)   # 카운터의 값= 1`,
+a:{1:'self.count += 1',2:'a = Counter()'},ex:'인스턴스 변수는 메서드 안에서 반드시 self.count로 접근합니다. 객체는 "객체 = 클래스이름()" 형태로 만듭니다.'},
+
+{s:[3],t:'단답형',q:'클래스는 설계도이고 객체(인스턴스)는 설계도로 만든 실제 제품이다. Car 클래스로 객체 3개를 만들도록 공란을 채우시오.',
+code:`class Car:
+    pass
+
+chulsoo = {{1}}      # 철수 자동차
+younghee = {{1}}     # 영희 자동차
+gildong = Car()      # 길동 자동차`,
+a:{1:'Car()'},ex:'객체 = 클래스_이름() 형태로 생성합니다. 설계도 하나로 독립된 객체를 여러 개 만들 수 있습니다.'},
+
+{s:[6],t:'단답형',hl:'노란 형광펜: initValue=0 (디폴트 매개변수)',q:'인자 없이 생성하면 초기값이 0, 값을 주면 그 값이 초기값이 되도록 디폴트 매개변수를 사용하시오.',
+code:`class Counter:
+    def __init__(self, {{1}}):     # 디폴트 매개변수
+        self.count = initValue     # 인스턴스 변수 생성
+
+    def increment(self):           # 메서드
+        self.count += 1
+
+a = Counter()          # 카운터의 초기값은 0이 된다.
+b = Counter({{2}})     # 카운터의 초기값은 100이 된다.`,
+a:{1:'initValue=0',2:'100'},ex:'매개변수에 =0처럼 기본값을 주면 인자를 생략했을 때 그 값이 쓰입니다. a의 count는 0, b의 count는 100입니다.'},
+
+{s:[8],t:'여러줄 공란',q:'Television 클래스의 생성자이다. 매개변수로 받은 channel, volume, on으로 인스턴스 변수를 생성하는 코드를 채우시오.',
+code:`class Television:
+    def __init__(self, channel=1, volume=10, on=False):
+        {{1:3}}
+
+    def show(self):
+        print(self.channel, self.volume, self.on)`,
+a:{1:`self.channel = channel
+self.volume = volume
+self.on = on`},ex:'self.변수 = 매개변수 형태로 인스턴스 변수를 만듭니다. show()에서 self.channel 등을 쓰므로 이름이 같아야 합니다.'},
+
+{s:[8],t:'한줄 공란',q:'채널을 설정하는 setChannel()과 채널을 반환하는 getChannel()의 몸체를 채우시오.',
+code:`class Television:
+    def __init__(self, channel=1, volume=10, on=False):
+        self.channel = channel
+        self.volume = volume
+        self.on = on
+
+    def show(self):
+        print(self.channel, self.volume, self.on)
+
+    def setChannel(self, channel):
+        {{1}}
+
+    def getChannel(self):
+        {{2}}`,
+a:{1:'self.channel = channel',2:'return self.channel'},ex:'setChannel은 매개변수 값으로 인스턴스 변수를 바꾸고, getChannel은 return으로 값을 돌려줍니다.'},
+
+{s:[8],t:'단답형',q:'위 Television 클래스를 사용하는 main 코드이다. 실행결과를 채우시오.',
+code:`t = Television(9, 10, True)
+t.show()
+
+t.setChannel(11)
+t.show()
+print(t.getChannel())`,
+out:`{{1}}
+{{2}}
+{{3}}`,
+a:{1:'9 10 True',2:'11 10 True',3:'11'},ex:'처음에 9 10 True로 생성되고, setChannel(11)로 채널만 11로 바뀝니다. volume과 on은 그대로입니다.'},
+
+{s:[9],t:'한줄 공란',hl:'빨간 글씨: self.__name, self.__age',q:'name과 age를 외부에서 직접 접근할 수 없는 private 멤버변수로 만들고, 실행결과의 오류 이름을 채우시오.',
+code:`class Student:
+    def __init__(self, name=None, age=0):
+        {{1}} = name    # __ 가 변수 앞에 붙으면 외부에서 변경 금지
+        {{2}} = age     # __ 가 변수 앞에 붙으면 외부에서 변경 금지
+
+obj = Student()
+print(obj.__age)    # 오류`,
+out:`...
+{{3}}: 'Student' object has no attribute '__age'`,
+a:{1:'self.__name',2:'self.__age',3:'AttributeError'},ex:'멤버변수명 앞에 __를 붙이면 private이 되어 클래스 정의 내부에서만 접근할 수 있습니다. __가 없으면 public 멤버입니다. 내부적으로 _Student__age로 이름이 바뀌어 저장되므로 obj.__age는 찾을 수 없습니다.'},
+
+{s:[10],t:'한줄 공란',hl:'노란 형광펜: __name, __age / 빨간 글씨: getAge, getName, setAge, setName',q:'private 멤버변수를 외부에서 쓰려면 별도의 메서드를 구현한다. 접근자(getter)와 설정자(setter)의 공란을 채우시오.',
+code:`class Student:
+    def __init__(self, name=None, age=0):
+        self.__name = name
+        self.__age = age
+
+    def getAge(self):            # getter
+        {{1}}
+
+    def getName(self):           # getter
+        return self.__name
+
+    {{2}}:                       # setter (나이 설정)
+        self.__age = age
+
+    def setName(self, name):     # setter
+        self.__name = name
+
+obj = Student("Hong", 20)
+print({{3}})    # Hong`,
+a:{1:'return self.__age',2:'def setAge(self, age)',3:'obj.getName()'},ex:'getter는 get멤버변수명()으로 값을 return하고, setter는 set멤버변수명(매개변수)로 값을 설정합니다. private 변수도 클래스 내부에서는 self.__age로 접근할 수 있습니다.'},
+
+{s:[10],t:'여러줄 공란',hl:'빨간 글씨: getName, setName (getter / setter)',q:'name에 대한 getter인 getName()과 setter인 setName()을 모두 작성하시오.',
+code:`class Student:
+    def __init__(self, name=None, age=0):
+        self.__name = name
+        self.__age = age
+
+    {{1:5}}
+
+obj = Student("Hong", 20)
+obj.setName("Kim")
+print(obj.getName())    # Kim`,
+a:{1:`def getName(self):
+    return self.__name
+
+def setName(self, name):
+    self.__name = name`},ex:'getter는 self만 받아 return하고, setter는 self와 새 값을 받아 private 변수에 대입합니다.'},
+
+{s:[11,12],t:'한줄 공란',hl:'빨간 글씨: Television.serialNumber / 노란 형광펜: 모든 객체가 공유하는 변수',q:'TV가 만들어질 때마다 시리얼 번호를 1씩 늘려 객체의 번호로 저장한다. 클래스 변수를 사용해 공란을 채우시오.',
+code:`# 텔레비전을 클래스로 정의한다.
+class Television:
+    {{1}}                       # 클래스 변수 (초기값 0)
+
+    def __init__(self, channel, volume, on):
+        self.channel = channel
+        self.volume = volume
+        self.on = on
+        {{2}}                   # 클래스 변수를 하나 증가한다
+        # 클래스 변수의 값을 객체의 시리얼 번호로 한다.
+        {{3}}
+
+    def show(self):
+        print(self.channel, self.volume, self.on, self.number)
+
+myTV = Television(11, 10, True)
+myTV.show()
+print("TV생성 개수 :", {{4}})`,
+out:`{{5}}
+TV생성 개수 : 1`,
+a:{1:'serialNumber = 0',2:'Television.serialNumber += 1',3:'self.number = Television.serialNumber',4:'Television.serialNumber',5:'11 10 True 1'},ex:'클래스 변수는 메서드 밖, 클래스 바로 아래에 선언합니다. 모든 객체를 통틀어 하나만 생성되고 모든 객체가 공유합니다. 접근할 때는 클래스이름.클래스변수로 씁니다. self.serialNumber += 1로 쓰면 공용 변수가 아닌 객체 자신의 변수가 새로 생기므로 틀립니다.'},
+
+{s:[11],t:'단답형',hl:'노란 형광펜: 모든 객체가 공유하는 변수',q:'위 Television 클래스로 객체 3개를 만들었다. 실행결과와, 인스턴스 생성 없이 클래스 변수에 접근하는 코드를 채우시오.',
+code:`a = Television(7, 9, True)
+b = Television(9, 10, True)
+c = Television(11, 5, True)
+
+print(a.number)
+print(c.number)
+print({{1}}.serialNumber)    # 인스턴스 생성 없이 클래스 이름으로 접근`,
+out:`{{2}}
+{{3}}
+{{4}}`,
+a:{1:'Television',2:'1',3:'3',4:'3'},ex:'serialNumber는 세 객체가 공유하는 변수 하나라서 객체를 만들 때마다 1, 2, 3으로 늘어납니다. number는 각 객체의 인스턴스 변수라서 만들어질 당시의 값을 따로 가집니다.'},
+
+{s:[13],t:'한줄 공란',q:'상수는 흔히 클래스 변수로 정의한다. 주석의 빈칸과 상수를 사용하는 코드를 채우시오.',
+code:`class Monster:
+    # 상수 값 정의 (관례적으로 {{1}})
+    WEAK = 0
+    NORMAL = 10
+    STRONG = 20
+    VERY_STRONG = 30
+
+    def __init__(self):
+        self._health = {{2}}     # NORMAL로 초기화
+
+    def eat(self):
+        self._health = {{3}}     # STRONG
+
+    def attack(self):
+        self._health = {{4}}     # WEAK`,
+a:{1:'대문자',2:'Monster.NORMAL',3:'Monster.STRONG',4:'Monster.WEAK'},ex:'개발자 관례로 상수는 대문자로 선언합니다. 실제로는 변경이 가능합니다. 클래스 변수이므로 클래스이름.상수로 접근합니다.'},
+
+{s:[14],t:'한줄 공란',hl:'노란 형광펜: from typing import Final, Final / 빨간 글씨: 가장 추천',q:'파이썬 3.8+에서 지원하는 가장 추천하는 상수 기법이다. 정적 분석기(mypy, pyright)가 상수로 취급하도록 공란을 채우시오.',
+code:`{{1}}
+class Car:
+    MAX_SPEED: {{2}} = 300    # 상수
+
+Car.MAX_SPEED = 500    # 정적 검사에서 오류
+# 실행은 되지만, IDE/분석기에서 [상수 변경 오류]를 보여주기 때문에 개발 중 실수를 크게 줄임.`,
+a:{1:'from typing import Final',2:'Final'},ex:'typing.Final은 클래스 내부에서 상수를 선언할 때 유용합니다. 실행 중에 막지는 않고, 정적 분석기가 변경을 오류로 표시합니다.'},
+
+{s:[14],t:'한줄 공란',hl:'노란 형광펜: from enum import Enum',q:'상수 변수만 가지는 클래스로 단독 사용하며, 값 변경을 완전히 방지하는 기법이다. 공란을 채우시오.',
+code:`{{1}}
+class CarConfig({{2}}):
+    MAX_SPEED = 300
+    MIN_SPEED = 0
+
+print(CarConfig.MAX_SPEED.{{3}})   # 300
+CarConfig.MAX_SPEED = 400          # {{4}}`,
+a:{1:'from enum import Enum',2:'Enum',3:'value',4:'오류 발생 (값 변경 불가)'},ex:'Enum을 사용하면 값 자체를 재할당할 수 없습니다. 가장 강력한 상수 구현 방식입니다. 실제 값은 .value로 꺼냅니다.'},
+
+{s:[16],t:'한줄 공란',q:'Vehicle(부모 클래스)을 상속받는 Car(자식 클래스)를 작성하시오.',
+code:`class Vehicle:        # 부모클래스
+    def __init__(self, name):
+        self.name = name
+    def show(self):
+        print(self.name)
+
+class {{1}}:          # (1) Vehicle(부모클래스) 상속 (Car: 자식클래스)
+    def __init__(self, name, speed):
+        {{2}}         # (2) 부모 생성자 호출(부모클래스 초기화)
+        {{3}}         # (3) 변수 세팅`,
+a:{1:'Car(Vehicle)',2:'super().__init__(name)',3:'self.speed = speed'},ex:'상속 문법은 class 서브_클래스(슈퍼_클래스): 입니다. 부모의 name은 부모 생성자가 초기화하므로 super().__init__(name)을 호출하고, 자식에만 있는 speed는 직접 세팅합니다.'},
+
+{s:[17,18],t:'한줄 공란',hl:'빨간 글씨: super().__init__(make, model, color, price)',q:'Car 클래스를 상속받는 ElectricCar 클래스이다. 상속, 부모 생성자 호출, 설정자/접근자 메서드와 실행결과를 채우시오.',
+code:`# 일반적인 자동차를 나타내는 클래스이다.
+class Car:
+    def __init__(self, make, model, color, price):
+        self.__make = make        # 메이커
+        self.model = model        # 모델
+        self.color = color        # 자동차의 색상
+        self.price = price        # 자동차의 가격
+
+    def setMake(self, make):      # 설정자 메소드
+        self.__make = make
+
+    def getMake(self):            # 접근자 메소드
+        return self.__make
+
+    # 차량에 대한 정보를 문자열로 요약하여서 반환한다.
+    def getDesc(self):
+        return "차량 =(" + str(self.__make) + ", " + str(self.model) + ", " + \\
+               str(self.color) + ", " + str(self.price) + ")"
+
+class {{1}}:                      # Car 상속
+    def __init__(self, make, model, color, price, batterySize):
+        {{2}}                     # 부모생성자
+        self.__batterySize = batterySize   # 멤버변수 세팅
+
+    def setBatterySize(self, batterySize):  # 설정자 메소드
+        {{3}}
+
+    def getBatterySize(self):               # 접근자 메소드
+        {{4}}
+
+# main
+myCar = ElectricCar("Tisla", "Model S", "white", 10000, 0)
+myCar.setMake("Tesla")        # 설정자 메소드 호출
+myCar.setBatterySize(60)      # 설정자 메소드 호출
+print(myCar.getDesc())        # 전기차 객체를 문자열로 출력`,
+out:`{{5}}`,
+a:{1:'ElectricCar(Car)',2:'super().__init__(make, model, color, price)',3:'self.__batterySize = batterySize',4:'return self.__batterySize',5:'차량 =(Tesla, Model S, white, 10000)'},ex:'자식은 부모의 setMake, getDesc를 그대로 쓸 수 있습니다. 처음 "Tisla"로 만든 뒤 부모의 setMake("Tesla")로 바꿨으므로 Tesla가 출력됩니다. 줄 끝의 \\는 다음 줄로 이어 쓴다는 뜻입니다.'},
+
+{s:[19],t:'단답형',hl:'노란 형광펜: 부모 생성자를 호출하지 않으면 오류',q:'위 Car 클래스를 상속받았지만 부모 생성자 호출을 빠뜨렸다. 실행결과와, 이를 고치기 위해 생성자 첫 줄에 넣을 코드를 채우시오.',
+code:`class ElectricCar(Car):        # ① Car 상속
+    def __init__(self, make, model, color, price, batterySize):
+        # 부모 생성자 호출을 빠뜨림
+        self.__batterySize = batterySize
+
+myCar = ElectricCar("Tesla", "Model S", "white", 10000, 60)
+print(myCar.getDesc())
+
+# 수정: 생성자 첫 줄에 추가할 코드  # ②부모생성자 호출(부모 클래스 초기화)
+# {{2}}`,
+out:`{{1}}`,
+a:{1:'오류 (AttributeError)',2:'super().__init__(make, model, color, price)'},ex:'부모 생성자를 호출하지 않으면 부모 쪽 변수(__make, model, color, price)가 만들어지지 않습니다. 그래서 getDesc()에서 그 변수에 접근할 때 AttributeError가 납니다.'},
+
+{s:[20],t:'단답형',q:'type()은 변수의 데이터 타입을 return하고, isinstance()는 객체가 클래스 타입이면 True를 return한다. 공란과 실행결과를 채우시오.',
+code:`class Animal:
+    pass
+class Dog(Animal):
+    pass
+
+x = Animal()
+y = Dog()
+print({{1}}(x))    # 데이터 타입(클래스 Animal 타입)
+print(type(y))
+print({{2}}(x, Animal), isinstance(y, Animal))`,
+out:`<class '__main__.Animal'>
+{{3}}
+{{4}}`,
+a:{1:'type',2:'isinstance',3:"<class '__main__.Dog'>",4:'True True'},ex:'type()은 정확한 클래스를 알려줍니다. isinstance()는 자식 클래스 객체도 부모 타입으로 인정하므로 Dog 객체 y도 Animal에 대해 True입니다.'},
+
+{s:[21],t:'한줄 공란',hl:'노란 형광펜: 오류 (private은 외부에서 접근 불가)',q:'private 멤버는 클래스 안에서만 접근할 수 있다. 자식 클래스에서 부모의 private 변수에 우회 접근하는 코드와 실행결과를 채우시오.',
+code:`class Parent(object):
+    def __init__(self):
+        self.__money = 100     # private은 클래스안에서만(보호목적)
+    def getMoney(self): return self.__money
+
+class Child(Parent):
+    def __init__(self):
+        super().__init__()
+        {{1}} = 200    # 부모 private 변수 우회 접근가능(권장X)
+
+obj = Child()
+print(obj.getMoney())    # {{2}}
+print(obj.__money)       # {{3}}`,
+a:{1:'self._Parent__money',2:'200',3:'오류 (AttributeError, private은 외부에서 접근 불가)'},ex:'부모의 __money는 실제로 _Parent__money라는 이름으로 저장됩니다. 자식에서 self._부모클래스__private변수로 우회 접근할 수는 있지만 권장하지 않습니다. 원칙은 setter와 getter로 처리하는 것입니다.'},
+
+{s:[22],t:'한줄 공란',hl:'빨간 글씨: super() 사용 필수, 나머지는 **kwargs로 다음 부모에게 전달',q:'Person과 Employee를 다중 상속하는 Manager 클래스이다. 각 부모가 필요한 인자만 가져가고 나머지는 다음 부모에게 넘기도록 공란을 채우시오.',
+code:`# 부모 클래스 1
+class Person:
+    def __init__(self, name, age, {{1}}):    # 가변 키워드 인자(마지막에)
+        self.name = name
+        self.age = age
+        {{2}}                      # 다음 부모 클래스 __init__ 호출
+
+    def introduce(self):
+        print(f"안녕하세요, 저는 {self.name}이고, 나이는 {self.age}살입니다.")
+
+# 부모 클래스 2
+class Employee:
+    def __init__(self, company, **kwargs):    # 가변 키워드 인자
+        self.company = company
+        super().__init__(**kwargs)             # 다음 부모 클래스 __init__ 호출
+
+    def work(self):
+        print(f"{self.company}에서 일을 합니다.")
+
+# 다중 상속: Person과 Employee 상속
+class {{3}}:
+    def __init__(self, name, age, company, department):
+        self.department = department
+        {{4}}
+
+    def manage(self):
+        print(f"{self.department} 부서를 관리합니다.")`,
+a:{1:'**kwargs',2:'super().__init__(**kwargs)',3:'Manager(Person, Employee)',4:'super().__init__(name=name, age=age, company=company)'},ex:'호출 순서(MRO)는 Manager, Person, Employee, object입니다. Manager가 키워드 인자로 넘기면 Person은 name, age만 쓰고 남은 company를 **kwargs로 Employee에게 넘깁니다.'},
+
+{s:[22],t:'단답형',q:'위 Manager 클래스로 객체를 만들고 메서드를 호출했다. 출력 결과를 채우시오.',
+code:`# 객체 생성
+manager = Manager("철수", 35, "ABC 회사", "인사")
+
+# 메서드 호출
+manager.introduce()    # Person 클래스 메서드
+manager.work()         # Employee 클래스 메서드
+manager.manage()       # Manager 클래스 메서드`,
+out:`{{1}}
+{{2}}
+{{3}}`,
+a:{1:'안녕하세요, 저는 철수이고, 나이는 35살입니다.',2:'ABC 회사에서 일을 합니다.',3:'인사 부서를 관리합니다.'},ex:'다중 상속을 받은 Manager 객체는 두 부모의 메서드와 자신의 메서드를 모두 사용할 수 있습니다.'},
+
+{s:[22],t:'단답형',hl:'빨간·파란 표시: **kwargs',q:'함수 정의 시 **kwargs를 사용하면 정해지지 않은 수의 키워드 인자를 딕셔너리 형태로 받을 수 있다. 공란과 실행결과를 채우시오.',
+code:`def greet({{1}}):
+    print(kwargs)    # kwargs는 이름 그대로 딕셔너리로 받음
+
+greet(name="철수", age=25)`,
+out:`{{2}}`,
+a:{1:'**kwargs',2:"{'name': '철수', 'age': 25}"},ex:'키워드 인자들이 딕셔너리로 모이므로 kwargs["name"]처럼 접근할 수 있습니다.'},
+
+{s:[23,24],t:'한줄 공란',hl:'노란 형광펜: super',q:'Shape를 상속받은 Circle이 draw()와 get_area()를 오버라이딩한다. 공란과 실행결과를 채우시오.',
+code:`import math
+class Shape:
+    def __init__(self):
+        pass
+
+    def draw(self):
+        print("draw()가 호출됨")
+
+    def get_area(self):
+        print("get_area()가 호출됨")
+
+class Circle(Shape):
+    def __init__(self, radius=0):
+        {{1}}                  # 부모 생성자 호출
+        self.radius = radius
+
+    def draw(self):
+        print("원을 그립니다.")
+
+    def get_area(self):
+        {{2}}                  # 원의 넓이 반환 (math 모듈 사용)
+
+c = Circle(10)
+c.draw()    # 동일한 메서드는 오버라이딩한 자식 메소드 우선 호출
+print("원의 면적:", c.get_area())`,
+out:`{{3}}
+원의 면적: 314.1592653589793`,
+a:{1:'super().__init__()',2:'return math.pi * self.radius ** 2',3:'원을 그립니다.'},ex:'오버라이딩은 부모의 메서드를 자식이 같은 이름으로 다시 정의하는 것입니다. 자식 객체로 호출하면 자식 메서드가 우선 실행되므로 부모의 "draw()가 호출됨"은 출력되지 않습니다.'},
+
+{s:[25],t:'한줄 공란',hl:'빨간 글씨: super().draw()',q:'동적 바인딩은 오버라이딩된 자식 메서드를 우선 호출하고, 정적 바인딩은 같은 이름의 부모 메서드를 호출한다. 자식 draw() 안에서 부모의 draw()를 호출하도록 채우고 실행결과를 쓰시오.',
+code:`class Shape:
+    def __init__(self):
+        pass
+    def draw(self):
+        print("draw()가 호출됨")
+
+class Circle(Shape):
+    def __init__(self, radius=0):
+        super().__init__()
+        self.radius = radius
+    def draw(self):
+        {{1}}              # 부모 클래스의 draw()가 호출(정적바인딩)
+        print("원을 그립니다.")
+
+c = Circle(10)
+c.draw()    # 동일한 메서드는 오버라이딩한 자식 메소드 우선 호출(동적 바인딩)`,
+out:`{{2}}
+{{3}}`,
+a:{1:'super().draw()',2:'draw()가 호출됨',3:'원을 그립니다.'},ex:'c.draw()는 자식의 draw()를 실행합니다(동적 바인딩). 그 안에서 super().draw()로 부모의 draw()를 먼저 실행한 뒤 자식 코드를 실행합니다.'},
+
+{s:[26],t:'여러줄 공란',hl:'노란 형광펜: pass (추상 메서드)',q:'메서드의 원형만 정의하고 구현은 비워 두는 추상 메서드를 만들고, 자식 클래스가 오버라이딩하도록 공란을 채우시오.',
+code:`class Shape:
+    def draw(self):
+        {{1}}       # 추상 메서드
+
+class Rectangle(Shape):
+    def draw(self):
+        print("사각형")    # 오버라이딩
+
+class Circle({{2}}):
+    {{3:2}}                # 오버라이딩: "원" 출력
+
+class Hexagon(Shape):
+    def draw(self):
+        print("육각형")    # 오버라이딩`,
+a:{1:'pass',2:'Shape',3:`def draw(self):
+    print("원")`},ex:'함수의 헤더만 정하고 몸체는 나중에 작성하고 싶을 때 pass를 씁니다. 자식은 함수 헤더는 그대로 두고 몸체만 다시 작성합니다. 하나의 식별자 draw()로 다양한 타입을 처리하는 것이 다형성입니다.'},
+
+{s:[27],t:'여러줄 공란',hl:'노란 형광펜: pass (추상메서드)',q:'Animal의 speak()는 추상 메서드이고 Dog와 Cat이 오버라이딩한다. Cat 클래스 전체 몸체를 포함해 공란과 실행결과를 채우시오.',
+code:`class Animal():
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        {{1}}       # 추상메서드
+
+class Dog(Animal):
+    def __init__(self, name):
+        {{2}}
+
+    def speak(self):
+        print("Woof!")
+
+class Cat(Animal):
+    {{3:5}}         # 생성자 + speak() 오버라이딩("Meow!")
+
+animals = [Cat("야옹이"), Dog("멍멍이")]
+for animal in animals:
+    print(animal.name)
+    animal.speak()`,
+out:`{{4:4}}`,
+a:{1:'pass',2:'super().__init__(name)',3:`def __init__(self, name):
+    super().__init__(name)
+
+def speak(self):
+    print("Meow!")`,4:`야옹이
+Meow!
+멍멍이
+Woof!`},ex:'반복문은 객체 종류를 따지지 않고 animal.speak()만 호출하지만, 각 객체가 오버라이딩한 메서드가 실행됩니다. 이것이 다형성입니다.'}
+];
+
+const C='①②③④⑤⑥⑦⑧⑨⑩';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='cls09-bm';
+let bm=new Set();
+try{bm=new Set(JSON.parse(localStorage.getItem(K)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify([...bm]))}catch(e){}};
+const open=new Set(),memo={};
+let f='all';
+Q.forEach((q,i)=>q.id='q'+(i+1));
+
+const fill=(src,q)=>esc(src).replace(/\{\{(\d+)(?::(\d+))?\}\}/g,(m,n,l)=>{
+  const a=esc(q.a[n]);
+  return l?`<span class="bk" style="--l:${l}"><span class="ph">${C[n-1]} (${l}줄)</span><span class="an">${a}</span></span>`
+          :`<span class="bl"><span class="ph">${C[n-1]}</span><span class="an">${a}</span></span>`;
+});
+
+const FL=[['all','전체',()=>true],['hl','강조 출제',q=>!!q.hl],['bm','즐겨찾기',q=>bm.has(q.id)],['단답형','단답형',q=>q.t==='단답형'],['한줄 공란','한 줄 공란',q=>q.t==='한줄 공란'],['여러줄 공란','여러 줄 공란',q=>q.t==='여러줄 공란']];
+const fl=document.getElementById('fl'),list=document.getElementById('list');
+const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+function renderBar(){
+  fl.innerHTML=FL.map(([k,l,fn])=>`<button class="f" data-f="${k}" aria-pressed="${f===k}">${l}<span class="n">${Q.filter(fn).length}</span></button>`).join('')+
+  `<span class="sp"></span><button class="all" id="allBtn">${open.size===Q.length?'정답 모두 숨기기':'정답 모두 보기'}</button>`;
+  document.getElementById('sTot').textContent=Q.length;
+  document.getElementById('sHl').textContent=Q.filter(q=>q.hl).length;
+  document.getElementById('sBm').textContent=bm.size;
+}
+function card(q){
+  const n=Q.indexOf(q)+1,o=open.has(q.id),keys=Object.keys(q.a);
+  return `<article class="card${o?' open':''}" data-id="${q.id}">
+<div class="hd"><span class="no">문제 ${n}</span><span class="tag s">슬라이드 ${q.s.join(' · ')}</span><span class="tag">${q.t}</span>${q.hl?'<span class="tag h">강조</span>':''}
+<button class="star" data-bm="${q.id}" aria-pressed="${bm.has(q.id)}" aria-label="즐겨찾기">${star}</button></div>
+<div class="bd"><p class="q">${esc(q.q)}</p>${q.hl?`<p class="hn"><mark>교수님 강조</mark> ${esc(q.hl)}</p>`:''}
+<pre>${fill(q.code,q)}</pre>${q.out?`<p class="ol">[실행결과]</p><pre>${fill(q.out,q)}</pre>`:''}
+<div class="ft"><button class="rv" data-rv="${q.id}" aria-expanded="${o}">${o?'정답 숨기기':'정답 보기'}</button><textarea id="m-${q.id}" data-m="${q.id}" rows="1" placeholder="내 답 적어보기 (예: ① ... ② ...)">${esc(memo[q.id]||'')}</textarea></div>
+<div class="ans"><ol>${keys.map(k=>`<li><b>${C[k-1]}</b><code>${esc(q.a[k])}</code></li>`).join('')}</ol><p>${esc(q.ex)}</p></div>
+</div></article>`;
+}
+function render(){
+  renderBar();
+  const fn=FL.find(x=>x[0]===f)[2],items=Q.filter(fn);
+  list.innerHTML=items.length?items.map(card).join(''):`<div class="empty">${f==='bm'?'즐겨찾기한 문제가 없습니다. 문제 오른쪽 위의 별을 눌러 추가하세요.':'해당하는 문제가 없습니다.'}</div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.f){f=b.dataset.f;render();return}
+  if(b.id==='allBtn'){if(open.size===Q.length)open.clear();else Q.forEach(q=>open.add(q.id));render();return}
+  if(b.dataset.bm){const id=b.dataset.bm;bm.has(id)?bm.delete(id):bm.add(id);save();
+    if(f==='bm')render();else{b.setAttribute('aria-pressed',bm.has(id));renderBar()}return}
+  if(b.dataset.rv){const id=b.dataset.rv,c=b.closest('.card');open.has(id)?open.delete(id):open.add(id);
+    const o=open.has(id);c.classList.toggle('open',o);b.textContent=o?'정답 숨기기':'정답 보기';b.setAttribute('aria-expanded',o);renderBar()}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.m)memo[t.dataset.m]=t.value});
+render();
+}
+</script>
+</body>
+</html>
